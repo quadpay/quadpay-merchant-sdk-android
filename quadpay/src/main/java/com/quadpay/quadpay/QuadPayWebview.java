@@ -36,6 +36,18 @@ class QuadPayWebView extends WebView {
         setWebChromeClient(new WebChromeClient() {
 
             @Override
+            public boolean onConsoleMessage(android.webkit.ConsoleMessage m) {
+                // Debug builds only, errors only, truncated: page console output may be sensitive.
+                if (m.messageLevel() == android.webkit.ConsoleMessage.MessageLevel.ERROR) {
+                    String text = m.message() == null ? "" : m.message();
+                    CheckoutDebug.d("page console error: "
+                            + (text.length() > 200 ? text.substring(0, 200) + "…" : text)
+                            + " @ " + CheckoutDebug.describeUrl(m.sourceId()) + ":" + m.lineNumber());
+                }
+                return super.onConsoleMessage(m);
+            }
+
+            @Override
             public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
                 WebView newWebView = new WebView(context);
                 WebSettings webSettings = newWebView.getSettings();

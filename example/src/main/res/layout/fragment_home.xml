@@ -11,7 +11,7 @@
         android:id="@+id/scrollView2"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        app:layout_constraintBottom_toTopOf="@+id/button"
+        app:layout_constraintBottom_toTopOf="@+id/button_v2"
         app:layout_constraintTop_toTopOf="parent">
 
         <LinearLayout
@@ -243,13 +243,24 @@
     </ScrollView>
 
     <Button
+        android:id="@+id/button_v2"
+        android:layout_width="match_parent"
+        android:layout_height="75dp"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginBottom="8dp"
+        android:text="Start Checkout (v2 result)"
+        app:layout_constraintBottom_toTopOf="@+id/button"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent" />
+
+    <Button
         android:id="@+id/button"
         android:layout_width="match_parent"
         android:layout_height="75dp"
         android:layout_marginHorizontal="24dp"
         android:layout_marginEnd="24dp"
         android:layout_marginBottom="90dp"
-        android:text="Start Checkout"
+        android:text="Start Checkout (legacy)"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent" />

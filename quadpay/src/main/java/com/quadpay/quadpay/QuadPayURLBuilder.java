@@ -78,4 +78,19 @@ public class QuadPayURLBuilder {
         }
     }
 
+    /** v2 flow: tokenized/raw-card result contract, correlated by an SDK-generated checkoutId. */
+    static String buildResultCheckoutURL(QuadPayCheckoutDetails details, String checkoutId) throws InvalidParameterException {
+        try {
+            return baseURL() + "/mobile/virtual/v2/authorize/?" + assembleParams(details)
+                    // The gateway reads the per-attempt id from the metadata channel (like platform).
+                    + field("metadata.checkoutId", checkoutId)
+                    // Debug builds only: the gateway's QaModeMiddleware reacts to useQaFrontends=true by
+                    // setting the zip-qa cookie, which makes UrlResolver serve the new CDN
+                    // (newcdn=true) on the callback page. Release builds never add it.
+                    + (BuildConfig.DEBUG ? "&useQaFrontends=true" : "");
+        } catch (UnsupportedEncodingException e) {
+            throw new InvalidParameterException("Unsupported encoding building url");
+        }
+    }
+
 }

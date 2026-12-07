@@ -13,6 +13,8 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProviders;
 import android.widget.Button;
+import com.quadpay.quadpay.QuadPayCheckoutResult;
+import com.quadpay.quadpay.QuadPayCheckoutResultCallback;
 import com.quadpay.quadpay.QuadPay;
 import com.quadpay.quadpay.QuadPayCheckoutDetails;
 import com.quadpay.sdkexample.R;
@@ -20,6 +22,18 @@ import com.quadpay.sdkexample.R;
 public class HomeFragment extends Fragment {
 
     private HomeViewModel homeViewModel;
+
+    // Dev merchants, one per flow, so the buttons can be switched without rebuilding.
+    // (sandbox merchant 5898b9a9-46bb-4647-92ed-52643d019d8c is intentionally unused)
+    private static final String DEV_LEGACY_MERCHANT = "1089d7f9-abf4-431f-9bef-bbcc55fd0f1e";
+    private static final String DEV_GR4VY_V2_MERCHANT = "fce6a5e1-0ca4-4a0d-b2f2-bd21aa3f7cb2";
+
+    private static void useMerchant(String merchantId) {
+        QuadPay.initialize(new QuadPay.Configuration.Builder(merchantId)
+                .setEnvironment(QuadPay.Environment.CI)
+                .setLocale(QuadPay.Locale.US)
+                .build());
+    }
 
 
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -55,8 +69,44 @@ public class HomeFragment extends Fragment {
         button.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 Log.d("SDKExample", "Starting activity");
-                // Do something in response to button click
+                // Legacy flow: result delivered to MainActivity.onActivityResult
+                useMerchant(DEV_LEGACY_MERCHANT);
                 QuadPay.startVirtualCheckout(getActivity(), details);
+            }
+        });
+
+        Button buttonV2 = root.findViewById(R.id.button_v2);
+        buttonV2.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                Log.d("SDKExample", "Starting v2 checkout");
+                // v2 flow: result delivered to the callback below
+                useMerchant(DEV_GR4VY_V2_MERCHANT);
+                QuadPay.startVirtualCheckoutV2(getActivity(), details, new QuadPayCheckoutResultCallback() {
+                    @Override
+                    public void onResult(@NonNull QuadPayCheckoutResult result) {
+                        String message;
+                        switch (result.getStatus()) {
+                            case SUCCESS:
+                                message = result.getTokenizedPayment() != null
+                                        ? "Tokenized " + result.getTokenizedPayment().getBrand()
+                                            + " ending " + result.getTokenizedPayment().getLast4()
+                                        : "Raw card";
+                                message += " for order " + result.getOrderId();
+                                break;
+                            case FAILURE:
+                                message = "Failed: " + result.getError().getCode()
+                                        + " - " + result.getError().getMessage();
+                                break;
+                            default:
+                                message = "Cancelled";
+                        }
+                        new androidx.appcompat.app.AlertDialog.Builder(requireActivity())
+                                .setTitle("QuadPaySDK")
+                                .setMessage(message)
+                                .setPositiveButton(android.R.string.ok, null)
+                                .show();
+                    }
+                });
             }
         });
 

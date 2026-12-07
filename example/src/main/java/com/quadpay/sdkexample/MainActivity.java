@@ -67,8 +67,9 @@ public class MainActivity extends AppCompatActivity implements QuadPayVirtualChe
     @Override
     protected void onCreate(Bundle savedInstanceState) {
 
-        //dev merchant 1089d7f9-abf4-431f-9bef-bbcc55fd0f1e
-        //sandbox merchant 5898b9a9-46bb-4647-92ed-52643d019d8c
+        //dev legacy merchant 1089d7f9-abf4-431f-9bef-bbcc55fd0f1e
+        //sandbox merchant ignore 5898b9a9-46bb-4647-92ed-52643d019d8c
+        // dev gr4vy v2 merchant fce6a5e1-0ca4-4a0d-b2f2-bd21aa3f7cb2
         
         QuadPay.initialize(new QuadPay.Configuration.Builder("1089d7f9-abf4-431f-9bef-bbcc55fd0f1e")
                 .setEnvironment(QuadPay.Environment.CI)
