@@ -23,7 +23,7 @@ final class CheckoutDebug {
             "provider", "brand", "last4", "expiryMonth", "expiryYear"));
     private static final int MAX_DEPTH = 5;
     /** Query parameters whose values are non-sensitive feature flags and may be logged. */
-    private static final Set<String> SAFE_QUERY_VALUE_KEYS = new HashSet<>(Arrays.asList("newcdn", "useQaFrontends"));
+    private static final Set<String> SAFE_QUERY_VALUE_KEYS = new HashSet<>(Arrays.asList("newcdn"));
 
     private CheckoutDebug() {}
 

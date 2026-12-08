@@ -6,7 +6,7 @@ import org.junit.Test;
 
 public class UrlBuilderTest {
     @Test
-    public void v2UrlHasV2PathCheckoutIdAndQaFrontendsInDebug() {
+    public void v2UrlHasV2PathAndMetadataCheckoutId() {
         QuadPay.initialize(new QuadPay.Configuration.Builder("m-1")
                 .setEnvironment(QuadPay.Environment.CI)
                 .setLocale(QuadPay.Locale.US)
@@ -17,7 +17,6 @@ public class UrlBuilderTest {
         assertTrue(url, url.contains("/mobile/virtual/v2/authorize/?"));
         assertTrue(url, url.contains("&metadata.checkoutId=attempt-1"));
         assertTrue(url, url.contains("MerchantId=m-1"));
-        assertEquals(BuildConfig.DEBUG, url.contains("&useQaFrontends=true"));
         assertFalse(url, url.contains("newcdn"));
     }
 
