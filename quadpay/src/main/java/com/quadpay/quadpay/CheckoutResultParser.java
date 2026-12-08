@@ -129,7 +129,13 @@ final class CheckoutResultParser {
                     new QuadPayTokenizedPayment(provider, token, month, year, brand, last4, cvc),
                     null, cardholder, customer);
         } else if ("raw_card".equals(paymentType)) {
-            QuadPayCard card = new QuadPayCard(requireObject(payment.opt("card")));
+            JSONObject cardJson = requireObject(payment.opt("card"));
+            for (String field : new String[]{"cvc", "number", "expirationMonth", "expirationYear", "brand"}) {
+                if (nonEmpty(cardJson.opt(field)) == null) {
+                    return invalid(checkoutId);
+                }
+            }
+            QuadPayCard card = new QuadPayCard(cardJson);
             return QuadPayCheckoutResult.success(checkoutId, orderId, null, card, cardholder,
                     customer);
         }

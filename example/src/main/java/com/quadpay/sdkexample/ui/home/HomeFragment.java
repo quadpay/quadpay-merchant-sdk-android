@@ -84,6 +84,10 @@ public class HomeFragment extends Fragment {
                 QuadPay.startVirtualCheckoutV2(getActivity(), details, new QuadPayCheckoutResultCallback() {
                     @Override
                     public void onResult(@NonNull QuadPayCheckoutResult result) {
+                        if (!isAdded()) {
+                            // Original host fragment was detached (e.g. activity recreated); nothing to show.
+                            return;
+                        }
                         String message;
                         switch (result.getStatus()) {
                             case SUCCESS:

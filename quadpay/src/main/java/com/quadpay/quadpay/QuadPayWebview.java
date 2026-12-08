@@ -37,12 +37,11 @@ class QuadPayWebView extends WebView {
 
             @Override
             public boolean onConsoleMessage(android.webkit.ConsoleMessage m) {
-                // Debug builds only, errors only, truncated: page console output may be sensitive.
+                // Debug builds only, errors only. The message text is never logged: it may contain
+                // payment credentials. Only the redacted source location is recorded.
                 if (m.messageLevel() == android.webkit.ConsoleMessage.MessageLevel.ERROR) {
-                    String text = m.message() == null ? "" : m.message();
-                    CheckoutDebug.d("page console error: "
-                            + (text.length() > 200 ? text.substring(0, 200) + "…" : text)
-                            + " @ " + CheckoutDebug.describeUrl(m.sourceId()) + ":" + m.lineNumber());
+                    CheckoutDebug.d("page console error @ "
+                            + CheckoutDebug.describeUrl(m.sourceId()) + ":" + m.lineNumber());
                 }
                 return super.onConsoleMessage(m);
             }

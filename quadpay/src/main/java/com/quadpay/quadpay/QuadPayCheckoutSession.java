@@ -84,6 +84,10 @@ final class QuadPayCheckoutSession {
         this.releaseAction = releaseAction;
     }
 
+    String getTrustedBaseUrl() {
+        return trustedBaseUrl;
+    }
+
     boolean isCompleted() {
         return completed.get();
     }

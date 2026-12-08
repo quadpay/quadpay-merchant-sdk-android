@@ -99,8 +99,14 @@ final class CheckoutDebug {
      * notably token, cvc, number and cardholder/customer fields, is {@code <redacted>}.
      */
     static String describeMessage(@Nullable String raw) {
+        if (!BuildConfig.DEBUG) {
+            return "";
+        }
         if (raw == null) {
             return "null";
+        }
+        if (raw.length() > CheckoutResultParser.MAX_MESSAGE_LENGTH) {
+            return "len=" + raw.length() + " oversized";
         }
         try {
             return "len=" + raw.length() + " " + describeObject(new JSONObject(raw), 0);

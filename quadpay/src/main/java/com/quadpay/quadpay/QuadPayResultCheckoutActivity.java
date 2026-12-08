@@ -2,6 +2,7 @@ package com.quadpay.quadpay;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -9,6 +10,12 @@ import android.webkit.WebView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.webkit.JavaScriptReplyProxy;
+import androidx.webkit.WebMessageCompat;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
+
+import java.util.Collections;
 
 /** Hosts the v2 checkout WebView for {@link QuadPay#startVirtualCheckoutV2}. */
 public class QuadPayResultCheckoutActivity extends QuadPayActivity
@@ -39,7 +46,28 @@ public class QuadPayResultCheckoutActivity extends QuadPayActivity
                 finish();
             }
         });
-        webView.addJavascriptInterface(new QuadPayJSInterface(this), "quadpay");
+        String origin = trustedOrigin(session.getTrustedBaseUrl());
+        if (origin == null || !WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            // Cannot verify the sender's origin and frame: fail closed rather than expose the bridge.
+            CheckoutDebug.d("origin-aware bridge unavailable -> CHECKOUT_FAILED");
+            session.fail(QuadPayCheckoutErrorCode.CHECKOUT_FAILED);
+            finish();
+            return;
+        }
+        // Only the main frame of the gateway origin may reach the bridge (iframes are rejected).
+        WebViewCompat.addWebMessageListener(webView, "quadpay", Collections.singleton(origin),
+                new WebViewCompat.WebMessageListener() {
+                    @Override
+                    public void onPostMessage(@NonNull WebView view, @NonNull WebMessageCompat message,
+                                              @NonNull Uri sourceOrigin, boolean isMainFrame,
+                                              @NonNull JavaScriptReplyProxy replyProxy) {
+                        if (!isMainFrame) {
+                            CheckoutDebug.d("bridge message dropped: not from main frame");
+                            return;
+                        }
+                        receiveMessage(message.getData());
+                    }
+                });
         CheckoutDebug.d("v2 checkout started checkoutId=" + session.checkoutId
                 + " url=" + CheckoutDebug.describeUrl(getIntent().getStringExtra(QuadPay.QUADPAY_ACTIVITY_EXTRA)));
         webView.setWebViewClient(new QuadPayWebViewClient(this) {
@@ -75,6 +103,19 @@ public class QuadPayResultCheckoutActivity extends QuadPayActivity
                 }
             }
         });
+    }
+
+    /** scheme://host[:port] of the gateway, or null unless it is https. */
+    @Nullable
+    private static String trustedOrigin(@Nullable String baseUrl) {
+        if (baseUrl == null) {
+            return null;
+        }
+        Uri uri = Uri.parse(baseUrl);
+        if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null) {
+            return null;
+        }
+        return "https://" + uri.getHost() + (uri.getPort() != -1 ? ":" + uri.getPort() : "");
     }
 
     private void cancelCheckout() {
@@ -128,7 +169,6 @@ public class QuadPayResultCheckoutActivity extends QuadPayActivity
         }
         if (webView != null) {
             webView.stopLoading();
-            webView.removeJavascriptInterface("quadpay");
         }
         super.onDestroy();
     }
