@@ -1,6 +1,6 @@
 # QuadPay Android SDK
 
-This is standard Quadpay toolkit for Android, used for full integrations and consumed by the React Native Bridge.
+This is standard Quadpay toolkit for Android, used for full integrations and consumed by the React Native Bridge. 
 
 # Requirements to use and publish
 - [Gradle](https://gradle.org/releases/): Note - Mac / Unix / Linux users can download this with apt-get
