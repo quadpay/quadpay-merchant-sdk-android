@@ -51,7 +51,7 @@ abstract class QuadPayActivity extends AppCompatActivity {
 
         checkoutURL = getIntent().getStringExtra(QuadPay.QUADPAY_ACTIVITY_EXTRA);
 
-        Log.d("SDKExample", "Loading URL" + checkoutURL);
+        CheckoutDebug.d("Loading URL " + CheckoutDebug.describeUrl(checkoutURL));
         webView.loadUrl(checkoutURL);
     }
 

@@ -22,7 +22,7 @@ class QuadPayWebViewClient extends WebViewClient {
 
     @Override
     public boolean shouldOverrideUrlLoading(WebView view, String url) {
-        Log.d("SDKExample", "QuadPayWebViewClient.shouldOverrideUrlLoading: " + url);
+        CheckoutDebug.d("shouldOverrideUrlLoading: " + CheckoutDebug.describeUrl(url));
         return !url.startsWith("http");
     }
 
@@ -57,12 +57,12 @@ class QuadPayWebViewClient extends WebViewClient {
 
     @Override
     public void onPageStarted(WebView webview, String url, Bitmap favicon) {
-        Log.d("SDKExample", "QuadPayWebViewClient.onPageStarted: " + url);
+        CheckoutDebug.d("onPageStarted: " + CheckoutDebug.describeUrl(url));
     }
 
     @Override
     public void onPageFinished(WebView view, String url) {
-        Log.d("SDKExample", "QuadPayWebViewClient.onPageFinished: " + url);
+        CheckoutDebug.d("onPageFinished: " + CheckoutDebug.describeUrl(url));
     }
 
     public interface WebViewClientCallbacks {

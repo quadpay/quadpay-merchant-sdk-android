@@ -112,11 +112,11 @@ final class QuadPayCheckoutSession {
             result = QuadPayCheckoutResult.cancelled(checkoutId, null);
         }
         if (result == null) {
-            CheckoutDebug.d("bridge message ignored: not v2 JSON for checkoutId=" + checkoutId
-                    + " message=" + CheckoutDebug.describeMessage(raw));
+            CheckoutDebug.dMessage("bridge message ignored: not v2 JSON for checkoutId=" + checkoutId
+                    + " message=", raw);
             return false;
         }
-        CheckoutDebug.d("bridge message accepted: " + result + " message=" + CheckoutDebug.describeMessage(raw));
+        CheckoutDebug.dMessage("bridge message accepted: " + result + " message=", raw);
         return complete(result);
     }
 
@@ -132,11 +132,8 @@ final class QuadPayCheckoutSession {
         if (!completed.compareAndSet(false, true)) {
             return false;
         }
-        synchronized (LOCK) {
-            if (active == this) {
-                active = null;
-            }
-        }
+        // `active` stays reserved until the main-thread release has run, so a second checkout
+        // cannot reuse this attempt's (singleTop) activity and then have it closed under it.
         mainExecutor.execute(new Runnable() {
             @Override
             public void run() {
@@ -147,6 +144,11 @@ final class QuadPayCheckoutSession {
                         release.run();
                     }
                 } finally {
+                    synchronized (LOCK) {
+                        if (active == QuadPayCheckoutSession.this) {
+                            active = null;
+                        }
+                    }
                     logOutcome(result);
                     callback.onResult(result);
                 }

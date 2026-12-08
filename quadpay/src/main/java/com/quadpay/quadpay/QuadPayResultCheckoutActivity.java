@@ -143,8 +143,8 @@ public class QuadPayResultCheckoutActivity extends QuadPayActivity
                     CheckoutDebug.d("bridge message dropped: no session/webview");
                     return;
                 }
-                CheckoutDebug.d("bridge message received on page " + CheckoutDebug.describeUrl(webView.getUrl())
-                        + " message=" + CheckoutDebug.describeMessage(message));
+                CheckoutDebug.dMessage("bridge message received on page "
+                        + CheckoutDebug.describeUrl(webView.getUrl()) + " message=", message);
                 session.handleBridgeMessage(webView.getUrl(), message);
             }
         });

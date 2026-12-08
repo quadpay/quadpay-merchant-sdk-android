@@ -38,6 +38,13 @@ final class CheckoutDebug {
         }
     }
 
+    /** Debug-gated {@code prefix + describeMessage(raw)}; release builds never parse the payload. */
+    static void dMessage(String prefix, @Nullable String raw) {
+        if (BuildConfig.DEBUG) {
+            d(prefix + describeMessage(raw));
+        }
+    }
+
     /** scheme://host:port/path (token-like segments redacted) plus query parameter names only. */
     static String describeUrl(@Nullable String url) {
         if (url == null) {
@@ -99,9 +106,6 @@ final class CheckoutDebug {
      * notably token, cvc, number and cardholder/customer fields, is {@code <redacted>}.
      */
     static String describeMessage(@Nullable String raw) {
-        if (!BuildConfig.DEBUG) {
-            return "";
-        }
         if (raw == null) {
             return "null";
         }

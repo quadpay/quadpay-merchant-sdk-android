@@ -43,7 +43,8 @@ class QuadPayWebView extends WebView {
                     CheckoutDebug.d("page console error @ "
                             + CheckoutDebug.describeUrl(m.sourceId()) + ":" + m.lineNumber());
                 }
-                return super.onConsoleMessage(m);
+                // Consume the event so WebView's default handling cannot log the raw message.
+                return true;
             }
 
             @Override
