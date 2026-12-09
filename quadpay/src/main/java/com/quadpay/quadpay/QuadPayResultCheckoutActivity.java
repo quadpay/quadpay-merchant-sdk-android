@@ -68,8 +68,6 @@ public class QuadPayResultCheckoutActivity extends QuadPayActivity
                         receiveMessage(message.getData());
                     }
                 });
-        CheckoutDebug.d("v2 checkout started checkoutId=" + session.checkoutId
-                + " url=" + CheckoutDebug.describeUrl(getIntent().getStringExtra(QuadPay.QUADPAY_ACTIVITY_EXTRA)));
         webView.setWebViewClient(new QuadPayWebViewClient(this) {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
