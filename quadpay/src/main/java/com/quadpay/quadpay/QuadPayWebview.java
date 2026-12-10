@@ -36,6 +36,18 @@ class QuadPayWebView extends WebView {
         setWebChromeClient(new WebChromeClient() {
 
             @Override
+            public boolean onConsoleMessage(android.webkit.ConsoleMessage m) {
+                // Debug builds only, errors only. The message text is never logged: it may contain
+                // payment credentials. Only the redacted source location is recorded.
+                if (m.messageLevel() == android.webkit.ConsoleMessage.MessageLevel.ERROR) {
+                    CheckoutDebug.d("page console error @ "
+                            + CheckoutDebug.describeUrl(m.sourceId()) + ":" + m.lineNumber());
+                }
+                // Consume the event so WebView's default handling cannot log the raw message.
+                return true;
+            }
+
+            @Override
             public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
                 WebView newWebView = new WebView(context);
                 WebSettings webSettings = newWebView.getSettings();

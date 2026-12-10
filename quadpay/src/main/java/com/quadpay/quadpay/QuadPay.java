@@ -56,6 +56,47 @@ public final class QuadPay {
         QuadPayCheckoutActivity.start(activity, details, true);
     }
 
+    /**
+     * Opt-in checkout that reports exactly one outcome (success, failure or cancelled) to
+     * {@code callback} on the main thread. Success carries either a
+     * {@link QuadPayTokenizedPayment} or a raw {@link QuadPayCard}. Does not use
+     * {@code onActivityResult}, so no delegate or result handling is needed.
+     * Only one such checkout can be active at a time.
+     */
+    public static void startVirtualCheckoutV2(
+            @NonNull Activity activity,
+            @NonNull QuadPayCheckoutDetails details,
+            @NonNull QuadPayCheckoutResultCallback callback) {
+        if (configuration == null) {
+            deliverImmediateFailure(callback);
+            return;
+        }
+        final QuadPayCheckoutSession session =
+                QuadPayCheckoutSession.begin(callback, QuadPayURLBuilder.baseURL());
+        if (session == null) {
+            deliverImmediateFailure(callback); // another checkout is already in progress
+            return;
+        }
+        try {
+            String url = QuadPayURLBuilder.buildResultCheckoutURL(details, session.checkoutId);
+            QuadPayResultCheckoutActivity.start(activity, url, session.checkoutId);
+        } catch (RuntimeException e) {
+            session.fail(QuadPayCheckoutErrorCode.CHECKOUT_FAILED);
+        }
+    }
+
+    private static void deliverImmediateFailure(@NonNull final QuadPayCheckoutResultCallback callback) {
+        final QuadPayCheckoutResult result = QuadPayCheckoutResult.failure(
+                java.util.UUID.randomUUID().toString(), null,
+                QuadPayCheckoutErrorCode.CHECKOUT_FAILED, null);
+        QuadPayCheckoutSession.mainThreadExecutor().execute(new Runnable() {
+            @Override
+            public void run() {
+                callback.onResult(result);
+            }
+        });
+    }
+
     public static boolean handleQuadPayActivityResults(QuadPayVirtualCheckoutDelegate delegate, int requestCode, int resultCode, Intent data) {
         if (requestCode == QUADPAY_ACTIVITY_REQUEST_CODE) {
             Log.d("SDKExample", "QuadPayActivity finished - " + requestCode + " " + resultCode);
