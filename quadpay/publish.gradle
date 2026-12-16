@@ -83,8 +83,9 @@ afterEvaluate {
         }
         repositories {
             maven {
-                def releaseRepo = "https://s01.oss.sonatype.org/service/local/staging/deploy/maven2/"
-                def snapshotRepo = "https://s01.oss.sonatype.org/content/repositories/snapshots/"
+                // Sonatype Central Portal (OSSRH was shut down on 2025-06-30)
+                def releaseRepo = "https://ossrh-staging-api.central.sonatype.com/service/local/staging/deploy/maven2/"
+                def snapshotRepo = "https://central.sonatype.com/repository/maven-snapshots/"
                 url = isReleaseVersion ? releaseRepo : snapshotRepo
                 credentials {
                     username = project.hasProperty('mavenUsername') ? mavenUsername : "Unknown User"
